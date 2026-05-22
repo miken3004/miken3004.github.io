@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Misingi Kenyatta — Administrateur Systèmes & Réseaux</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0A0D12;
+    --surface: #111520;
+    --surface2: #171D2E;
+    --accent: #00E5FF;
+    --accent2: #7B61FF;
+    --text: #E8EDF5;
+    --muted: #6B7A99;
+    --border: rgba(0, 229, 255, 0.12);
+    --glow: rgba(0, 229, 255, 0.08);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed; z-index: 9999;
+    pointer-events: none;
+    transition: transform 0.1s;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    position: fixed; z-index: 9998;
+    pointer-events: none;
+    transition: all 0.15s ease;
+    opacity: 0.5;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    z-index: 0;
+  }
+
+  /* Glow orbs */
+  .orb {
+    position: fixed; border-radius: 50%;
+    filter: blur(80px); z-index: 0; pointer-events: none;
+  }
+  .orb1 { width: 500px; height: 500px; background: rgba(0,229,255,0.06); top: -100px; right: -100px; }
+  .orb2 { width: 400px; height: 400px; background: rgba(123,97,255,0.06); bottom: 200px; left: -100px; }
+
+  /* Nav */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 24px 60px;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(20px);
+    background: rgba(10,13,18,0.8);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 18px;
+    letter-spacing: -0.5px;
+    color: var(--accent);
+  }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* Sections */
+  section { position: relative; z-index: 1; }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 60px 80px;
+    padding-top: 120px;
+  }
+  .hero-label {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 32px;
+    display: flex; align-items: center; gap: 12px;
+    opacity: 0; animation: fadeUp 0.6s 0.2s forwards;
+  }
+  .hero-label::before {
+    content: ''; width: 40px; height: 1px; background: var(--accent);
+  }
+  .hero-name {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(56px, 10vw, 140px);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -4px;
+    margin-bottom: 32px;
+    opacity: 0; animation: fadeUp 0.6s 0.4s forwards;
+  }
+  .hero-name span {
+    display: block;
+    background: linear-gradient(135deg, #fff 40%, var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-title {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic; font-size: clamp(18px, 3vw, 28px);
+    color: var(--muted); max-width: 600px; line-height: 1.5;
+    margin-bottom: 56px;
+    opacity: 0; animation: fadeUp 0.6s 0.6s forwards;
+  }
+  .hero-cta {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    opacity: 0; animation: fadeUp 0.6s 0.8s forwards;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 14px 28px; border-radius: 4px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px; letter-spacing: 0.5px;
+    text-decoration: none; transition: all 0.2s;
+    border: 1px solid transparent;
+  }
+  .btn-primary {
+    background: var(--accent); color: #000; font-weight: 400;
+  }
+  .btn-primary:hover { background: #fff; transform: translateY(-2px); }
+  .btn-secondary {
+    border-color: var(--border); color: var(--text);
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+  .hero-stats {
+    position: absolute; right: 60px; bottom: 80px;
+    display: flex; flex-direction: column; gap: 24px;
+    opacity: 0; animation: fadeLeft 0.6s 1s forwards;
+  }
+  .stat { text-align: right; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 42px; font-weight: 800;
+    color: var(--accent); line-height: 1;
+  }
+  .stat-label { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+  /* Section headers */
+  .section-header {
+    display: flex; align-items: center; gap: 20px;
+    margin-bottom: 60px;
+  }
+  .section-num {
+    font-size: 11px; color: var(--accent); letter-spacing: 2px;
+    font-weight: 400;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 800; letter-spacing: -2px;
+  }
+  .section-line {
+    flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* Skills */
+  .skills-section { padding: 120px 60px; }
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2px; }
+  .skill-card {
+    background: var(--surface);
+    padding: 32px;
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .skill-card::before {
+    content: ''; position: absolute;
+    inset: 0; opacity: 0;
+    background: var(--glow);
+    transition: opacity 0.3s;
+  }
+  .skill-card:hover::before { opacity: 1; }
+  .skill-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+  .skill-category {
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 16px;
+  }
+  .skill-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px; font-weight: 700;
+    margin-bottom: 20px;
+  }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    font-size: 11px; padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 2px; color: var(--muted);
+    transition: all 0.2s;
+  }
+  .skill-card:hover .tag { border-color: rgba(0,229,255,0.3); color: var(--text); }
+
+  /* Experience */
+  .experience-section { padding: 120px 60px; background: var(--surface); }
+  .exp-grid { display: grid; gap: 2px; }
+  .exp-item {
+    display: grid; grid-template-columns: 200px 1fr;
+    gap: 40px; padding: 40px 0;
+    border-bottom: 1px solid var(--border);
+    opacity: 0; transform: translateY(20px);
+    transition: all 0.5s;
+  }
+  .exp-item.visible { opacity: 1; transform: translateY(0); }
+  .exp-meta { padding-top: 4px; }
+  .exp-period {
+    font-size: 11px; color: var(--accent);
+    letter-spacing: 1px; margin-bottom: 8px;
+  }
+  .exp-company {
+    font-size: 13px; color: var(--muted);
+  }
+  .exp-role {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px; font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .exp-desc { color: var(--muted); font-size: 13px; line-height: 1.8; }
+  .exp-bullets { list-style: none; margin-top: 16px; }
+  .exp-bullets li {
+    font-size: 12px; color: var(--muted); padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    padding-left: 16px; position: relative;
+  }
+  .exp-bullets li::before {
+    content: '→'; position: absolute; left: 0;
+    color: var(--accent); font-size: 10px;
+  }
+
+  /* Education */
+  .education-section { padding: 120px 60px; }
+  .edu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2px; }
+  .edu-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 40px; position: relative;
+    overflow: hidden; transition: all 0.3s;
+  }
+  .edu-card:hover { border-color: var(--accent2); transform: translateY(-4px); }
+  .edu-card::after {
+    content: ''; position: absolute;
+    top: 0; right: 0;
+    width: 60px; height: 60px;
+    background: linear-gradient(135deg, var(--accent2), transparent);
+    opacity: 0.1;
+  }
+  .edu-year {
+    font-size: 11px; color: var(--accent2);
+    letter-spacing: 2px; margin-bottom: 16px;
+  }
+  .edu-degree {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 700;
+    margin-bottom: 8px; line-height: 1.3;
+  }
+  .edu-school { font-size: 12px; color: var(--muted); }
+
+  /* Projects */
+  .projects-section { padding: 120px 60px; background: var(--surface); }
+  .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2px; }
+  .project-card {
+    border: 1px solid var(--border);
+    padding: 40px; transition: all 0.3s;
+    position: relative; overflow: hidden;
+    background: var(--bg);
+  }
+  .project-card:hover { border-color: var(--accent); }
+  .project-icon {
+    font-size: 32px; margin-bottom: 20px;
+    display: block;
+  }
+  .project-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px; font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .project-desc { font-size: 12px; color: var(--muted); line-height: 1.8; }
+
+  /* Contact */
+  .contact-section { padding: 120px 60px; text-align: center; }
+  .contact-big {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(40px, 8vw, 100px);
+    font-weight: 800; letter-spacing: -3px;
+    line-height: 1;
+    background: linear-gradient(135deg, #fff 30%, var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 40px;
+  }
+  .contact-info { display: flex; justify-content: center; gap: 48px; flex-wrap: wrap; margin-top: 48px; }
+  .contact-item { text-align: center; }
+  .contact-label { font-size: 10px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+  .contact-value { font-size: 14px; color: var(--text); }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 60px;
+    display: flex; justify-content: space-between; align-items: center;
+    position: relative; z-index: 1;
+  }
+  .footer-text { font-size: 11px; color: var(--muted); }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeLeft {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .hero { padding: 120px 24px 60px; }
+    .hero-stats { position: static; margin-top: 48px; flex-direction: row; flex-wrap: wrap; gap: 32px; }
+    .stat { text-align: left; }
+    .skills-section, .experience-section, .education-section, .projects-section, .contact-section { padding: 80px 24px; }
+    .exp-item { grid-template-columns: 1fr; gap: 16px; }
+    footer { padding: 24px; flex-direction: column; gap: 16px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<nav>
+  <div class="nav-logo">MK</div>
+  <div class="nav-links">
+    <a href="#competences">Compétences</a>
+    <a href="#experience">Expérience</a>
+    <a href="#formation">Formation</a>
+    <a href="#projets">Projets</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-label">Disponible — Québec, Canada</div>
+  <h1 class="hero-name">
+    <span>Misingi</span>
+    <span>Kenyatta</span>
+  </h1>
+  <p class="hero-title">
+    Administrateur systèmes &amp; réseaux · Cybersécurité &amp; Infrastructure TI · GitOps &amp; Kubernetes
+  </p>
+  <div class="hero-cta">
+    <a href="mailto:misinigi.kenyatta@gmail.com" class="btn btn-primary">→ Me contacter</a>
+    <a href="tel:5819915290" class="btn btn-secondary">581-991-5290</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">3+</div>
+      <div class="stat-label">Années d'expérience</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">2</div>
+      <div class="stat-label">AEC diplômées 2025</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">Passion TI</div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPÉTENCES -->
+<section class="skills-section" id="competences">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2 class="section-title">Compétences</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="skills-grid">
+    <div class="skill-card">
+      <div class="skill-category">Identité &amp; accès</div>
+      <div class="skill-title">IAM &amp; Sécurité</div>
+      <div class="skill-tags">
+        <span class="tag">Google Workspace</span><span class="tag">SSO SAML 2.0</span>
+        <span class="tag">SCIM</span><span class="tag">2FA/MFA</span>
+        <span class="tag">Active Directory</span><span class="tag">GPO</span><span class="tag">NPS</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-category">Infrastructure</div>
+      <div class="skill-title">Réseautique avancée</div>
+      <div class="skill-tags">
+        <span class="tag">OSPF</span><span class="tag">BGP</span><span class="tag">MPLS</span>
+        <span class="tag">SD-WAN</span><span class="tag">VPN Site-to-Site</span>
+        <span class="tag">Ubiquiti UniFi</span><span class="tag">Cisco IOS</span><span class="tag">VyOS</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-category">Protection</div>
+      <div class="skill-title">Cybersécurité</div>
+      <div class="skill-tags">
+        <span class="tag">pfSense</span><span class="tag">Checkpoint</span>
+        <span class="tag">Wazuh</span><span class="tag">Suricata</span>
+        <span class="tag">PKI/CA</span><span class="tag">SSL/TLS</span><span class="tag">SIEM</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-category">Virtualisation</div>
+      <div class="skill-title">Systèmes</div>
+      <div class="skill-tags">
+        <span class="tag">VMware ESXi</span><span class="tag">Proxmox</span>
+        <span class="tag">Hyper-V</span><span class="tag">Windows Server</span>
+        <span class="tag">Ubuntu</span><span class="tag">Debian</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-category">Cloud Native</div>
+      <div class="skill-title">Conteneurisation &amp; GitOps</div>
+      <div class="skill-tags">
+        <span class="tag">Docker</span><span class="tag">Kubernetes (k3s)</span>
+        <span class="tag">FluxCD</span><span class="tag">Helm</span><span class="tag">CI/CD</span>
+        <span class="tag">GitOps</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-category">Automatisation</div>
+      <div class="skill-title">Scripts &amp; Monitoring</div>
+      <div class="skill-tags">
+        <span class="tag">PowerShell</span><span class="tag">Python</span>
+        <span class="tag">Grafana</span><span class="tag">PRTG</span>
+        <span class="tag">Wireshark</span><span class="tag">Tailscale</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPÉRIENCE -->
+<section class="experience-section" id="experience">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2 class="section-title">Expérience</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="exp-grid">
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div class="exp-period">Mars 2023 — Présent</div>
+        <div class="exp-company">First Block, Québec</div>
+      </div>
+      <div>
+        <div class="exp-role">Administrateur Systèmes</div>
+        <div class="exp-desc">Administration complète des systèmes, sécurité des identités et infrastructure réseau en environnement technologique d'entreprise.</div>
+        <ul class="exp-bullets">
+          <li>Déploiement SSO (SAML 2.0) sur Google Workspace pour Zoho, Grafana Cloud et autres apps métier</li>
+          <li>Mise en place du provisioning SCIM et révocation automatique des accès</li>
+          <li>2FA obligatoire (Google Authenticator, clés de sécurité) pour tous les utilisateurs</li>
+          <li>Administration Proxmox et VMware ESXi — VMs, snapshots, haute disponibilité</li>
+          <li>Orchestration Docker et Kubernetes (k3s) en production</li>
+          <li>Scripts PowerShell &amp; Python pour onboarding/offboarding automatisé</li>
+          <li>Support N3 : incidents critiques et garantie de continuité des services</li>
+        </ul>
+      </div>
+    </div>
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div class="exp-period">2023</div>
+        <div class="exp-company">CIUSSS Capitale-Nationale</div>
+      </div>
+      <div>
+        <div class="exp-role">Opérateur Informatique</div>
+        <ul class="exp-bullets">
+          <li>Support utilisateurs et gestion des tickets en environnement de santé réglementé</li>
+          <li>Maintenance des postes de travail et équipements réseau</li>
+        </ul>
+      </div>
+    </div>
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div class="exp-period">2012 — 2024</div>
+        <div class="exp-company">OSAMIPE (ONG), Québec</div>
+      </div>
+      <div>
+        <div class="exp-role">Opérateur Informatique</div>
+        <ul class="exp-bullets">
+          <li>Administration et sécurisation des systèmes, gestion des comptes utilisateurs</li>
+          <li>Supervision réseau et contribution à la continuité des services</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FORMATION -->
+<section class="education-section" id="formation">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2 class="section-title">Formation</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="edu-grid">
+    <div class="edu-card">
+      <div class="edu-year">Mai 2025</div>
+      <div class="edu-degree">AEC Administration des systèmes TI &amp; Sécurité des réseaux</div>
+      <div class="edu-school">Cégep Limoilou, Québec</div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-year">Mars 2025</div>
+      <div class="edu-degree">AEC Sécurité informatique &amp; Sécurisation d'un parc informatique</div>
+      <div class="edu-school">Cégep de Sainte-Foy, Québec</div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-year">2023</div>
+      <div class="edu-degree">DEP Soutien informatique</div>
+      <div class="edu-school">CFP Fierbourg, Québec</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJETS -->
+<section class="projects-section" id="projets">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2 class="section-title">Projets</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="projects-grid">
+    <div class="project-card">
+      <span class="project-icon">🤖</span>
+      <div class="project-name">Infrastructure IA sur GPU</div>
+      <div class="project-desc">Déploiement de services LLM/NLP via Docker sur hôtes Ubuntu (Vast.ai). Mise en production et monitoring de nœuds IA distribués.</div>
+    </div>
+    <div class="project-card">
+      <span class="project-icon">🌡️</span>
+      <div class="project-name">Hydro-cooling de nœuds IA</div>
+      <div class="project-desc">Conception d'un système de refroidissement par eau pour nœuds GPU. Monitoring thermique en temps réel par capteurs avec tableaux de bord.</div>
+    </div>
+    <div class="project-card">
+      <span class="project-icon">🛡️</span>
+      <div class="project-name">SIEM Wazuh + Suricata</div>
+      <div class="project-desc">Surveillance réseau avancée avec corrélation d'événements SIEM, détection d'intrusion et tableaux de bord Grafana en temps réel.</div>
+    </div>
+    <div class="project-card">
+      <span class="project-icon">☸️</span>
+      <div class="project-name">Infrastructure GitOps</div>
+      <div class="project-desc">Cluster Kubernetes avec FluxCD synchronisé sur GitHub. Architecture multi-sites, déploiement automatique, exposition via Tailscale.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+  <div class="contact-big">Travaillons<br>ensemble.</div>
+  <a href="mailto:misinigi.kenyatta@gmail.com" class="btn btn-primary" style="font-size:15px;padding:18px 40px;">→ misinigi.kenyatta@gmail.com</a>
+  <div class="contact-info">
+    <div class="contact-item">
+      <div class="contact-label">Téléphone</div>
+      <div class="contact-value">581-991-5290</div>
+    </div>
+    <div class="contact-item">
+      <div class="contact-label">Localisation</div>
+      <div class="contact-value">Boischatel, Québec</div>
+    </div>
+    <div class="contact-item">
+      <div class="contact-label">Disponibilité</div>
+      <div class="contact-value">Immédiate</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-text">© 2025 Misingi Kenyatta — Tous droits réservés</div>
+  <div class="footer-text">Administrateur Systèmes &amp; Réseaux · Québec, Canada</div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX - 5 + 'px';
+    cursor.style.top = e.clientY - 5 + 'px';
+    ring.style.left = e.clientX - 18 + 'px';
+    ring.style.top = e.clientY - 18 + 'px';
+  });
+
+  // Scroll animations
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.exp-item').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
